@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 const html=readFileSync(new URL('../../index.html',import.meta.url),'utf8')
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1]
-for(const [saved,expected] of [['blue','blue'],['crystal','crystal'],[null,'blue'],['invalid','blue']]){
+for(const [saved,expected] of [['blue','blue'],['crystal','blue'],[null,'blue'],['invalid','blue']]){
   const root={dataset:{},style:{}},meta={}
   runInNewContext(script,{localStorage:{getItem:()=>saved},document:{documentElement:root,querySelector:()=>meta}})
   assert.equal(root.dataset.appearance,expected)

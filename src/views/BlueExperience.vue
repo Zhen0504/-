@@ -6,7 +6,6 @@ import JellyCompanion from '../components/blue/JellyCompanion.vue'
 import ParticleText from '../components/effects/ParticleText.vue'
 import LineWordmark from '../components/intro/LineWordmark.vue'
 import ArticleMarkdown from '../components/articles/ArticleMarkdown.vue'
-import SuggestionCard from '../components/about/SuggestionCard.vue'
 import DalianMapCard from '../components/about/DalianMapCard.vue'
 import { getArticlesByCategory, getArticle } from '../data/articles'
 import { portfolio } from '../data/portfolio'
@@ -105,7 +104,7 @@ const introduction=`这里是 ZHEN 的个人博客，用来记录学习过程、
             <p class="blue-deck">你好，我是 ZHEN。</p>
             <ArticleMarkdown :source="introduction" />
             <div class="blue-contact"><span>CONTACT</span><a :href="portfolio.contact.github.href" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a :href="`mailto:${portfolio.contact.email}`">EMAIL ↗</a></div>
-            <DalianMapCard /><SuggestionCard />
+            <DalianMapCard />
           </template>
           <template v-else-if="route.params.slug && !article"><h1>文章未找到</h1><RouterLink :to="`/${category}`">返回文章列表 ↗</RouterLink></template>
           <template v-else-if="article">

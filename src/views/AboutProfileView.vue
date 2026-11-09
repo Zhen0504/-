@@ -2,7 +2,6 @@
 import ArticleMarkdown from '../components/articles/ArticleMarkdown.vue'
 import ArticlePageShell from '../components/articles/ArticlePageShell.vue'
 import DalianMapCard from '../components/about/DalianMapCard.vue'
-import SuggestionCard from '../components/about/SuggestionCard.vue'
 
 const introduction = `## 你好，欢迎来到我的小小轨道
 
@@ -24,7 +23,6 @@ const introduction = `## 你好，欢迎来到我的小小轨道
       </header>
       <ArticleMarkdown :source="introduction" />
       <DalianMapCard />
-      <SuggestionCard />
     </article>
   </ArticlePageShell>
 </template>

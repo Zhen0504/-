@@ -134,6 +134,17 @@ def make_handler(inbox, origins, behind_proxy=False, city_lookup=None):
                 self.respond(404, {'error': '接口不存在。'})
 
         def do_POST(self):
+            # Inbox retired. Keep SQLite history for the owner, accept no new data.
+            if self.path.split('?', 1)[0].rstrip('/') == '/api/suggestions':
+                # Drain small bodies before closing, so clients receive the 410
+                # instead of a TCP reset. Never parse or persist the content.
+                try:
+                    length = int(self.headers.get('Content-Length', '0'))
+                    if 0 < length <= 65536:
+                        self.rfile.read(length)
+                except (ValueError, OSError):
+                    pass
+                return self.respond(410, {'error': '建议箱已关闭。'})
             if self.path != '/api/suggestions':
                 return self.respond(404, {'error': '接口不存在。'})
             if self.headers.get('Origin') not in origins:

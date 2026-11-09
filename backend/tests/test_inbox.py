@@ -108,18 +108,22 @@ class HttpTests(unittest.TestCase):
         connection.close()
         return result
 
-    def test_http_save_and_no_public_read(self):
-        self.assertEqual(self.request()[0], 201)
+    def test_retired_inbox_and_no_public_read(self):
+        self.assertEqual(self.request()[0], 410)
+        with self.inbox.connect() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM suggestions').fetchone()[0], 0)
         self.assertEqual(self.request('GET')[0], 404)
         self.assertEqual(self.request('GET', '/api/health'), (200, {'ok': True}))
         self.assertEqual(self.request('GET', '/api/export')[0], 404)
         self.assertEqual(self.request('GET', '/api/location'), (200, {'available': False}))
 
-    def test_origin_body_and_address_validation(self):
-        self.assertEqual(self.request(headers={'Origin': 'https://evil.example'})[0], 403)
-        self.assertEqual(self.request(headers={'Content-Type': 'text/plain'})[0], 415)
-        self.assertEqual(self.request(headers={'X-Real-IP': 'fake'})[0], 400)
-        self.assertEqual(self.request(data=payload('a' * 9000))[0], 413)
+    def test_retired_endpoint_rejects_all_submissions(self):
+        self.assertEqual(self.request(headers={'Origin': 'https://evil.example'})[0], 410)
+        self.assertEqual(self.request(headers={'Content-Type': 'text/plain'})[0], 410)
+        self.assertEqual(self.request(headers={'X-Real-IP': 'fake'})[0], 410)
+        self.assertEqual(self.request(data=payload('a' * 9000))[0], 410)
+        self.assertEqual(self.request(path='/api/suggestions/')[0], 410)
+        self.assertEqual(self.request(path='/api/suggestions?test=1')[0], 410)
         self.assertEqual(self.request('POST', '/api/missing')[0], 404)
 
 
