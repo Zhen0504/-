@@ -11,7 +11,7 @@ import { getArticlesByCategory, getArticle } from '../data/articles'
 import { portfolio } from '../data/portfolio'
 import { animateWaterfall } from '../components/blue/textWaterfall'
 const route=useRoute(),router=useRouter()
-const sections=[{path:'/',name:'HOME'},{path:'/about',name:'ABOUT ME'},{path:'/development',name:'DEVELOPMENT'},{path:'/research',name:'RESEARCH'}]
+const sections=[{path:'/',name:'首页'},{path:'/about',name:'关于我'},{path:'/development',name:'开发记录'},{path:'/research',name:'科研笔记'}]
 const page=computed(()=>route.path.startsWith('/development')?'development':route.path.startsWith('/research')?'research':route.path==='/'?'home':'about')
 const category=computed(()=>page.value==='research'?'research':'development')
 const articles=computed(()=>getArticlesByCategory(category.value))
@@ -85,20 +85,17 @@ const introduction=`这里是 ZHEN 的个人博客，用来记录学习过程、
       <div class="blue-page-content">
         <section v-if="page==='home'" key="home" class="blue-hero">
           <div class="blue-hero__copy">
-            <p class="blue-kicker">A PERSONAL SPACE / ZHEN</p>
             <h1 aria-label="WELCOME to MY BLOG">
               <ParticleText text="WELCOME" :intro-animation="false" :scatter-on-enter="false" :idle-drift="0" color="#123b76" highlight-color="#1d4d91" align="left" :glow="false" font-size="clamp(46px,5.5vw,88px)" />
               <span class="blue-hero__second"><ParticleText text="to" :intro-animation="false" :scatter-on-enter="false" :idle-drift="0" color="#123b76" highlight-color="#1d4d91" align="left" :glow="false" font-size="clamp(36px,4vw,60px)" /><ParticleText text="MY BLOG" :intro-animation="false" :scatter-on-enter="false" :idle-drift="0" color="#123b76" highlight-color="#1d4d91" align="left" :glow="false" font-size="clamp(42px,5vw,80px)" /></span>
             </h1>
             <p class="blue-hero__tagline">保持好奇，让想法慢慢发生。</p>
-            <p class="blue-hero__intro">A personal space for development, research<br>and ideas, as it keeps unfolding.</p>
             <div class="blue-entries"><RouterLink v-for="section in sections.slice(1)" :key="section.path" :to="section.path">{{section.name}} <span>↗</span></RouterLink></div>
-            <button class="blue-next" @click="nextPage">SCROLL TO EXPLORE <span>↓</span></button>
+            <button class="blue-next" aria-label="下一页：关于我" @click="nextPage">↓</button>
           </div>
         </section>
-        <article v-else :key="route.path" class="blue-reading">
-          <RouterLink v-if="article" class="blue-archive-link" :to="`/${category}`">← ALL WRITINGS</RouterLink>
-          <p class="blue-kicker">{{page==='about'?'01 / ABOUT ME':`0${page==='development'?2:3} / ${page.toUpperCase()}`}}</p>
+        <article v-else :key="route.path" class="blue-reading" :class="{editorial:!!article}">
+          <RouterLink v-if="article" class="blue-archive-link" :to="`/${category}`">← {{category==='development'?'开发记录':'科研笔记'}}</RouterLink>
           <template v-if="page==='about'">
             <h1>保持好奇，<br class="blue-mobile-break">慢慢记录。</h1>
             <p class="blue-deck">你好，我是 ZHEN。</p>
@@ -111,12 +108,11 @@ const introduction=`这里是 ZHEN 的个人博客，用来记录学习过程、
             <h1 class="blue-article-title">{{article.title}}</h1><p class="blue-date">{{article.date}} / {{article.tags.join(' · ')}}</p>
             <p class="blue-deck">{{article.summary}}</p>
             <img v-if="article.cover" class="blue-cover" :src="article.cover" :alt="article.title">
-            <ArticleMarkdown :source="article.content" />
+            <ArticleMarkdown :source="article.content" outline />
           </template>
           <template v-else>
-            <h1>{{page==='development'?'把想法，写成现实。':'在未知里，寻找答案。'}}</h1>
-            <p class="blue-deck">{{page==='development'?'开发实践与一路走来的笔记。':'研究、复现，以及尚未完成的好奇。'}}</p>
-            <div class="blue-article-list"><RouterLink v-for="(entry,index) in articles" :key="entry.slug" :to="entry.href"><span class="blue-date">{{String(index+1).padStart(2,'0')}} / {{entry.date}}</span><h2>{{entry.title}} <span>↗</span></h2><p>{{entry.summary}}</p><small>{{entry.tags.join(' / ')}}</small></RouterLink><p v-if="!articles.length">新的记录正在慢慢酝酿。</p></div>
+            <h1>{{page==='development'?'开发记录':'科研笔记'}}</h1>
+            <div class="blue-article-list"><RouterLink v-for="(entry,index) in articles" :key="entry.slug" :to="entry.href"><span class="blue-date">{{String(index+1).padStart(2,'0')}} / {{entry.date}}</span><h2>{{entry.title}} <span aria-hidden="true">↗</span></h2><p>{{entry.summary}}</p><small>{{entry.tags.join(' / ')}}</small></RouterLink><p v-if="!articles.length">还没有文章。</p></div>
           </template>
           <button class="blue-next blue-next--reading" @click="nextPage">下一页 · {{ next.name }} <span>↓</span></button>
         </article>
@@ -155,4 +151,13 @@ const introduction=`这里是 ZHEN 的个人博客，用来记录学习过程、
 .blue-archive-link{display:inline-flex;align-items:center;gap:10px;position:relative;margin:0 0 34px;padding:10px 16px;border:1px solid #d8cbea;border-radius:5px;background:#f4effa99;font:11px/1.6 var(--font-ui);letter-spacing:.15em}.blue-archive-link:hover{background:#ece2f6;transform:translateX(-4px)}
 .blue-article-list>a{position:relative;isolation:isolate;transition:transform .3s,border-color .3s}.blue-article-list>a::before{content:'';position:absolute;inset:8px -18px;background:linear-gradient(110deg,#fff9,#eee7fa99);border:1px solid #dfd5ed;border-radius:8px;z-index:-1;opacity:0;transition:opacity .3s,box-shadow .3s}.blue-article-list>a:hover,.blue-article-list>a:focus-visible{transform:translateY(-4px);border-color:transparent}.blue-article-list>a:hover::before,.blue-article-list>a:focus-visible::before{opacity:1;box-shadow:0 12px 30px #8060ac0c}.blue-article-list>a:hover h2 span{transform:translate(5px,-4px)}
 @media(prefers-reduced-motion:reduce){.blue-header nav a,.blue-brand,.blue-entries a,.blue-contact a,.blue-next,.blue-article-list>a,.blue-article-list>a::before,.blue-archive-link{transition:none}.blue-header nav a:hover,.blue-entries a:hover,.blue-contact a:hover,.blue-next:hover,.blue-article-list>a:hover,.blue-archive-link:hover{transform:none}}
+.editorial{width:min(720px,calc(100% - 70px));padding:32px 0;background:rgba(252,253,255,.92);box-shadow:0 0 42px 24px rgba(252,253,255,.85)}
+.blue-reading.editorial>h1,.blue-reading.editorial>.blue-deck{text-align:left}
+.editorial>.blue-article-title{max-width:18em;text-wrap:balance}
+.editorial>.blue-deck{border-left:2px solid #b8a4dc;padding:0 0 0 18px;margin:28px 0;color:#586c88}
+.editorial .blue-archive-link{display:inline-block;margin-bottom:28px}
+.editorial .blue-article-list>a{padding:26px 0}.blue-article-list time{float:right;margin:7px 0 8px 22px;font:12px var(--font-ui);color:#67768c;font-variant-numeric:tabular-nums}
+.editorial .blue-article-list h2{margin:0 0 8px;font-size:24px}.editorial .blue-article-list p{margin:0;max-width:40em}.blue-article-list a:is(:hover,:focus-visible) h2{color:#73549c}
+.editorial :deep(.article-markdown h2){margin:2.4em 0 .5em;color:#203659;font-size:27px}.editorial :deep(.article-markdown h3){color:#354b68}
+.editorial :deep(.article-markdown p:has(>img:only-child)){margin-bottom:0}.editorial :deep(.article-markdown img){margin:24px auto 0}.editorial :deep(.article-markdown p:has(>img:only-child)+p:has(>em:only-child)){margin:6px 0 26px;color:#6e7d90;font-size:14px}
 </style>

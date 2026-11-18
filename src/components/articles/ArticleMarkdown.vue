@@ -3,9 +3,10 @@ import DOMPurify from 'dompurify'
 import { Marked } from 'marked'
 import markedKatex from 'marked-katex-extension'
 import 'katex/dist/katex.min.css'
-import { computed } from 'vue'
+import { computed, ref, watchPostEffect } from 'vue'
 
 const props = defineProps({
+  outline: Boolean,
   source: {
     type: String,
     required: true,
@@ -17,13 +18,21 @@ const html = computed(() => DOMPurify.sanitize(markdown.parse(props.source, {
   gfm: true,
   breaks: false,
 })))
+const body=ref(null), chapters=ref([])
+watchPostEffect(()=>{
+  void html.value
+  chapters.value=props.outline && body.value ? Array.from(body.value.querySelectorAll('h2')) : []
+})
+function jump(el){el.scrollIntoView({block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
 </script>
 
 <template>
-  <div class="article-markdown" v-html="html"></div>
+  <details v-if="chapters.length>=4" class="chapter-menu"><summary>目录</summary><ol><li v-for="(el,i) in chapters" :key="i"><button @click="jump(el)">{{el.textContent}}</button></li></ol></details>
+  <div ref="body" class="article-markdown" v-html="html"></div>
 </template>
 
 <style scoped>
+.chapter-menu{border-block:1px solid #dce3ec;padding:12px 2px;color:#586681;font-size:14px}.chapter-menu summary{cursor:pointer}.chapter-menu button{background:none;border:0;color:inherit;cursor:pointer;text-align:left;padding:6px}.chapter-menu button:hover{color:#7856ab}.article-markdown :deep(h2){scroll-margin-top:24px}
 .article-markdown {
   color: rgba(228, 226, 235, 0.84);
   font-family: var(--font-serif-cn);
